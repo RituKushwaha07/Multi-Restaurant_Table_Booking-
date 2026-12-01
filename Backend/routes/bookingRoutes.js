@@ -18,19 +18,18 @@ const authorize = require("../middlewares/role.middleware");
 
 // ======================================================
 // Create Booking
-// Customer only
+// Open to all authenticated users (Customer, Partner, Admin)
 // ======================================================
 
 router.post(
   "/",
   protect,
-  authorize("CUSTOMER"),
   createBooking
 );
 
 // ======================================================
 // Get My Bookings
-// Customer only
+// Open to all authenticated users
 //
 // IMPORTANT:
 // Keep /my BEFORE /:id
@@ -39,7 +38,12 @@ router.post(
 router.get(
   "/my",
   protect,
-  authorize("CUSTOMER"),
+  getMyBookings
+);
+
+router.get(
+  "/my-bookings",
+  protect,
   getMyBookings
 );
 
@@ -93,7 +97,6 @@ router.put(
 router.patch(
   "/:id/cancel",
   protect,
-  authorize("CUSTOMER"),
   cancelBooking
 );
 

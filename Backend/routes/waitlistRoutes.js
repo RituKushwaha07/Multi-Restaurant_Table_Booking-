@@ -17,7 +17,6 @@ const authorize = require("../middlewares/role.middleware");
 router.post(
   "/",
   protect,
-  authorize("CUSTOMER"),
   joinWaitlist
 );
 
@@ -25,7 +24,6 @@ router.post(
 router.get(
   "/my",
   protect,
-  authorize("CUSTOMER"),
   getMyWaitlist
 );
 

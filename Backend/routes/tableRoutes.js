@@ -32,7 +32,7 @@ router.post(
 
 router.get(
   "/",
-  protect,
+  protect.optionalAuth,
   getAllTables
 );
 
@@ -42,7 +42,7 @@ router.get(
 
 router.get(
   "/available",
-  protect,
+  protect.optionalAuth,
   getAvailableTables
 );
 
@@ -52,7 +52,7 @@ router.get(
 
 router.get(
   "/:id",
-  protect,
+  protect.optionalAuth,
   getTableById
 );
 

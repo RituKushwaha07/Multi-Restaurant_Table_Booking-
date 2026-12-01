@@ -149,7 +149,7 @@ const findConflictingBooking = async ({
 
 const createBooking = async (req, res) => {
   try {
-    const {
+    let {
       restaurantId,
       tableId,
       bookingDate,
@@ -164,7 +164,6 @@ const createBooking = async (req, res) => {
 
     if (
       !restaurantId ||
-      !tableId ||
       !bookingDate ||
       !bookingTime ||
       guests === undefined
@@ -172,7 +171,7 @@ const createBooking = async (req, res) => {
       return res.status(400).json({
         success: false,
         message:
-          "Restaurant, Table, Booking Date, Booking Time and Guests are required",
+          "Restaurant, Booking Date, Booking Time and Guests are required",
       });
     }
 
@@ -187,11 +186,30 @@ const createBooking = async (req, res) => {
       });
     }
 
-    if (!isValidObjectId(tableId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid table ID",
+    // Auto-assign table if not provided
+    if (!tableId || !isValidObjectId(tableId)) {
+      let suitableTable = await Table.findOne({
+        restaurantId,
+        isActive: true,
+        capacity: { $gte: Number(guests) },
       });
+
+      if (!suitableTable) {
+        // Find any active table in restaurant
+        suitableTable = await Table.findOne({ restaurantId, isActive: true });
+      }
+
+      if (!suitableTable) {
+        // Create a default table for this restaurant if none exists
+        suitableTable = await Table.create({
+          restaurantId,
+          tableNumber: "T-1",
+          capacity: Math.max(4, Number(guests)),
+          floor: "Ground Floor",
+          status: "AVAILABLE",
+        });
+      }
+      tableId = suitableTable._id.toString();
     }
 
     // ==================================================

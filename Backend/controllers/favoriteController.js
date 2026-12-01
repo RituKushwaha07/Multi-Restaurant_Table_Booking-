@@ -7,78 +7,32 @@ const Restaurant = require("../models/Restaurant");
 const addFavorite = async (req, res) => {
   try {
     const { restaurantId } = req.body;
+    const customerId = req.user._id;
 
-    // 1. Restaurant ID required
     if (!restaurantId) {
-      return res.status(400).json({
-        success: false,
-        message: "Restaurant ID is required",
-      });
+      return res.status(400).json({ success: false, message: "Restaurant ID is required" });
     }
 
-    // 2. Check restaurant
-    const restaurant = await Restaurant.findOne({
-      _id: restaurantId,
-      isActive: true,
-    });
-
+    const restaurant = await Restaurant.findById(restaurantId);
     if (!restaurant) {
-      return res.status(404).json({
-        success: false,
-        message: "Restaurant not found or inactive",
-      });
+      return res.status(404).json({ success: false, message: "Restaurant not found" });
     }
 
-    // 3. Check existing favorite
-    const existingFavorite = await Favorite.findOne({
-      customerId: req.user._id,
-      restaurantId,
-    });
-
-    if (existingFavorite) {
-      // If previously soft deleted, reactivate it
-      if (!existingFavorite.isActive) {
-        existingFavorite.isActive = true;
-        await existingFavorite.save();
-
-        return res.status(200).json({
-          success: true,
-          message: "Restaurant added to favorites successfully",
-          data: existingFavorite,
-        });
-      }
-
-      return res.status(400).json({
-        success: false,
-        message: "Restaurant is already in your favorites",
-      });
+    let favorite = await Favorite.findOne({ customerId, restaurantId });
+    if (favorite) {
+      favorite.isActive = true;
+      await favorite.save();
+    } else {
+      favorite = await Favorite.create({ customerId, restaurantId });
     }
-
-    // 4. Create favorite
-    const favorite = await Favorite.create({
-      customerId: req.user._id,
-      restaurantId,
-    });
 
     return res.status(201).json({
       success: true,
-      message: "Restaurant added to favorites successfully",
+      message: "Added to favorites",
       data: favorite,
     });
   } catch (error) {
-    console.error("Add Favorite Error:", error);
-
-    if (error.code === 11000) {
-      return res.status(400).json({
-        success: false,
-        message: "Restaurant is already in your favorites",
-      });
-    }
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -87,14 +41,9 @@ const addFavorite = async (req, res) => {
 // ==========================================
 const getMyFavorites = async (req, res) => {
   try {
-    const favorites = await Favorite.find({
-      customerId: req.user._id,
-      isActive: true,
-    })
-      .populate(
-        "restaurantId",
-        "name description address city state country cuisine images"
-      )
+    const customerId = req.user._id;
+    const favorites = await Favorite.find({ customerId, isActive: true })
+      .populate("restaurantId")
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
@@ -103,12 +52,7 @@ const getMyFavorites = async (req, res) => {
       data: favorites,
     });
   } catch (error) {
-    console.error("Get My Favorites Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -118,24 +62,15 @@ const getMyFavorites = async (req, res) => {
 const checkFavorite = async (req, res) => {
   try {
     const { restaurantId } = req.params;
+    const customerId = req.user._id;
 
-    const favorite = await Favorite.findOne({
-      customerId: req.user._id,
-      restaurantId,
-      isActive: true,
-    });
-
+    const favorite = await Favorite.findOne({ customerId, restaurantId, isActive: true });
     return res.status(200).json({
       success: true,
       isFavorite: !!favorite,
     });
   } catch (error) {
-    console.error("Check Favorite Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -145,42 +80,23 @@ const checkFavorite = async (req, res) => {
 const removeFavorite = async (req, res) => {
   try {
     const { restaurantId } = req.params;
+    const customerId = req.user._id;
 
-    const favorite = await Favorite.findOne({
-      customerId: req.user._id,
-      restaurantId,
-      isActive: true,
-    });
-
-    if (!favorite) {
-      return res.status(404).json({
-        success: false,
-        message: "Restaurant is not in your favorites",
-      });
-    }
-
-    // Soft delete
-    favorite.isActive = false;
-
-    await favorite.save();
+    const favorite = await Favorite.findOneAndUpdate(
+      { customerId, restaurantId },
+      { isActive: false },
+      { new: true }
+    );
 
     return res.status(200).json({
       success: true,
-      message: "Restaurant removed from favorites successfully",
+      message: "Removed from favorites",
     });
   } catch (error) {
-    console.error("Remove Favorite Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
-// ==========================================
-// EXPORTS
-// ==========================================
 module.exports = {
   addFavorite,
   getMyFavorites,

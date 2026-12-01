@@ -256,15 +256,49 @@ const createOrder = async (req, res) => {
 };
 
 // ==========================================
+// GET MY ORDERS (CUSTOMER)
+// ==========================================
+const getMyOrders = async (req, res) => {
+  try {
+    const customerId = req.user._id;
+    const orders = await Order.find({ customerId, isActive: true })
+      .populate("restaurantId", "name address city")
+      .populate("items.menuItemId", "itemName price")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: orders.length,
+      data: orders,
+    });
+  } catch (error) {
+    console.error("Get My Orders Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+// ==========================================
 // GET ALL ORDERS
 // Admin / Owner / Manager
 // ==========================================
 
 const getAllOrders = async (req, res) => {
   try {
-    const orders = await Order.find({
-      isActive: true,
-    })
+    let query = { isActive: true };
+
+    // If owner or manager, restrict to their restaurant
+    if (req.user.role === "RESTAURANT_OWNER" || req.user.role === "MANAGER") {
+      if (req.user.restaurantId) {
+        query.restaurantId = req.user.restaurantId;
+      }
+    } else if (req.query.restaurantId) {
+      query.restaurantId = req.query.restaurantId;
+    }
+
+    const orders = await Order.find(query)
       .populate(
         "restaurantId",
         "name city"
@@ -515,6 +549,7 @@ const deleteOrder = async (req, res) => {
 
 module.exports = {
   createOrder,
+  getMyOrders,
   getAllOrders,
   getOrderById,
   updateOrder,

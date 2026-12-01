@@ -102,9 +102,15 @@ const createMenuCategory = async (req, res) => {
 
 const getAllMenuCategories = async (req, res) => {
   try {
-    const categories = await MenuCategory.find({
-      isActive: true,
-    })
+    const query = { isActive: true };
+
+    if (req.query.restaurantId) {
+      query.restaurantId = req.query.restaurantId;
+    } else if (req.user && req.user.role === "RESTAURANT_OWNER" && req.user.restaurantId) {
+      query.restaurantId = req.user.restaurantId;
+    }
+
+    const categories = await MenuCategory.find(query)
       .populate("restaurantId", "name city")
       .sort({
         displayOrder: 1,

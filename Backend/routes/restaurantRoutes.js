@@ -70,12 +70,12 @@ router.put(
 
 // ==========================================
 // Get All Restaurants
-// Any Logged-in User
+// Public / Logged-in
 // ==========================================
 
 router.get(
   "/",
-  protect,
+  protect.optionalAuth,
   getAllRestaurants
 );
 
@@ -108,13 +108,13 @@ router.delete(
 
 // ==========================================
 // Get Restaurant By ID
-// Any Logged-in User
+// Public / Logged-in
 // IMPORTANT: Keep this LAST
 // ==========================================
 
 router.get(
   "/:id",
-  protect,
+  protect.optionalAuth,
   getRestaurantById
 );
 

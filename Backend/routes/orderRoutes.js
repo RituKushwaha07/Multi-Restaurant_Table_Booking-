@@ -4,6 +4,7 @@ const router = express.Router();
 
 const {
   createOrder,
+  getMyOrders,
   getAllOrders,
   getOrderById,
   updateOrder,
@@ -15,14 +16,30 @@ const authorize = require("../middlewares/role.middleware");
 
 // ==========================================
 // CREATE ORDER
-// Customer
+// Open to all authenticated users
 // ==========================================
 
 router.post(
   "/",
   protect,
-  authorize("CUSTOMER"),
   createOrder
+);
+
+// ==========================================
+// GET MY ORDERS
+// Open to all authenticated users
+// ==========================================
+
+router.get(
+  "/my",
+  protect,
+  getMyOrders
+);
+
+router.get(
+  "/my-orders",
+  protect,
+  getMyOrders
 );
 
 // ==========================================

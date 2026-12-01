@@ -59,73 +59,91 @@ const Checkout = () => {
   };
 
   return (
-    <div className="row justify-content-center py-4">
-      <div className="col-lg-8">
-        <div className="card custom-card p-4 shadow-lg border-0">
-          <h3 className="fw-bold mb-4">
-            <i className="bi bi-cart-check text-warning me-2"></i>Checkout Summary
-          </h3>
-
-          {cartItems.length === 0 ? (
-            <div className="text-center py-5">
-              <i className="bi bi-cart-x text-muted display-1"></i>
-              <p className="mt-3 text-muted">No items in your checkout list.</p>
-              <button className="btn btn-brand rounded-pill px-4" onClick={() => navigate('/menu')}>
-                Browse Menu
-              </button>
+    <div className="container py-4 py-md-5 min-vh-100">
+      <div className="row justify-content-center">
+        <div className="col-lg-8 col-xl-7">
+          <div className="modern-form-card">
+            <div className="mb-4 pb-3 border-bottom" style={{ borderColor: 'var(--border-subtle)' }}>
+              <span className="culinary-badge mb-2 d-inline-block">
+                <i className="bi bi-cart-check me-1"></i> Order Review
+              </span>
+              <h3 className="fw-bold m-0 font-serif" style={{ color: 'var(--text-heading)' }}>Checkout Summary</h3>
+              <p className="text-muted small m-0 mt-1">Confirm your selected dishes before sending to kitchen</p>
             </div>
-          ) : (
-            <form onSubmit={handlePlaceOrder}>
-              {/* Items Table */}
-              <div className="table-responsive mb-4">
-                <table className="table table-hover align-middle">
-                  <thead>
-                    <tr>
-                      <th>Item</th>
-                      <th className="text-center">Qty</th>
-                      <th className="text-end">Price</th>
-                      <th className="text-end">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {cartItems.map((item, index) => (
-                      <tr key={index}>
-                        <td className="fw-semibold">{item.itemName}</td>
-                        <td className="text-center">{item.quantity}</td>
-                        <td className="text-end">₹{item.price}</td>
-                        <td className="text-end fw-bold">₹{item.price * item.quantity}</td>
+
+            {cartItems.length === 0 ? (
+              <div className="text-center py-5">
+                <i className="bi bi-cart-x display-3 mb-3 d-block" style={{ color: 'var(--text-light)' }}></i>
+                <p className="mt-2 text-muted">No items in your checkout list.</p>
+                <button className="btn btn-terracotta px-4 py-2.5" onClick={() => navigate('/menu')}>
+                  Browse Menu
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handlePlaceOrder}>
+                {/* Items Table */}
+                <div className="table-responsive mb-4">
+                  <table className="table align-middle">
+                    <thead>
+                      <tr className="text-muted small">
+                        <th>Item</th>
+                        <th className="text-center">Qty</th>
+                        <th className="text-end">Price</th>
+                        <th className="text-end">Total</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Special Instructions */}
-              <div className="mb-4">
-                <label className="form-label fw-semibold small">Special Instructions for Chef</label>
-                <textarea
-                  className="form-control"
-                  rows="2"
-                  placeholder="e.g. Less spicy, extra sauce..."
-                  value={specialInstruction}
-                  onChange={(e) => setSpecialInstruction(e.target.value)}
-                ></textarea>
-              </div>
-
-              {/* Amount Breakdown */}
-              <div className="card bg-body-tertiary p-3 mb-4 border-0 rounded-3">
-                <div className="d-flex justify-content-between fs-5 fw-bold">
-                  <span>Grand Total</span>
-                  <span className="text-brand">₹{calculateTotal()}</span>
+                    </thead>
+                    <tbody>
+                      {cartItems.map((item, index) => (
+                        <tr key={index}>
+                          <td className="fw-semibold" style={{ color: 'var(--text-heading)' }}>{item.itemName}</td>
+                          <td className="text-center">{item.quantity}</td>
+                          <td className="text-end">₹{item.price}</td>
+                          <td className="text-end fw-bold" style={{ color: 'var(--primary-terracotta)' }}>₹{item.price * item.quantity}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              </div>
 
-              <button type="submit" className="btn btn-brand w-100 py-3 rounded-pill shadow-sm fw-bold" disabled={loading}>
-                {loading ? <span className="spinner-border spinner-border-sm me-2"></span> : null}
-                Place Order Now
-              </button>
-            </form>
-          )}
+                {/* Special Instructions */}
+                <div className="mb-4">
+                  <label className="form-label fw-semibold small mb-2" style={{ color: 'var(--text-heading)' }}>
+                    <i className="bi bi-chat-left-text me-1 text-muted"></i> Special Instructions for Chef
+                  </label>
+                  <textarea
+                    className="form-control"
+                    rows="3"
+                    style={{ resize: 'none' }}
+                    placeholder="e.g. Less spicy, extra sauce, allergic to peanuts..."
+                    value={specialInstruction}
+                    onChange={(e) => setSpecialInstruction(e.target.value)}
+                  ></textarea>
+                </div>
+
+                {/* Amount Breakdown */}
+                <div className="p-3.5 mb-4 rounded-3" style={{ backgroundColor: 'var(--bg-warm-tint)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="d-flex justify-content-between fs-4 fw-bold">
+                    <span style={{ color: 'var(--text-heading)' }}>Grand Total</span>
+                    <span style={{ color: 'var(--primary-terracotta)' }}>₹{calculateTotal()}</span>
+                  </div>
+                </div>
+
+                <button type="submit" className="btn btn-terracotta w-100 py-3 shadow-sm fw-bold fs-6" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2"></span>
+                      Placing Order...
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-bag-check me-2 fs-5"></i>
+                      Confirm & Place Order
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </div>

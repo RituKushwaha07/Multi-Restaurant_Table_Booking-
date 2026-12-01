@@ -20,7 +20,6 @@ const authorize = require("../middlewares/role.middleware");
 router.post(
   "/",
   protect,
-  authorize("CUSTOMER"),
   createReview
 );
 
@@ -62,7 +61,6 @@ router.get(
 router.put(
   "/:id",
   protect,
-  authorize("CUSTOMER"),
   updateReview
 );
 
@@ -72,7 +70,6 @@ router.put(
 router.delete(
   "/:id",
   protect,
-  authorize("CUSTOMER"),
   deleteReview
 );
 

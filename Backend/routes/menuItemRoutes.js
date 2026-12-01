@@ -36,7 +36,7 @@ router.post(
 
 router.get(
   "/",
-  protect,
+  protect.optionalAuth,
   getAllMenuItems
 );
 
@@ -47,7 +47,7 @@ router.get(
 
 router.get(
   "/:id",
-  protect,
+  protect.optionalAuth,
   getMenuItemById
 );
 

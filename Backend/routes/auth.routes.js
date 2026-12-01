@@ -8,6 +8,8 @@ const authorize = require("../middlewares/authorize.middleware");
 const {
   register,
   login,
+  adminLogin,
+  ownerLogin,
   getProfile,
   forgotPassword,
   resetPassword
@@ -17,6 +19,10 @@ const {
 router.post("/register", register);
 
 router.post("/login", login);
+
+router.post("/admin-login", adminLogin);
+
+router.post("/owner-login", ownerLogin);
 
 router.post("/forgot-password", forgotPassword);
 

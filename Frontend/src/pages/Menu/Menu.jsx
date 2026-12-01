@@ -111,19 +111,23 @@ const Menu = () => {
   };
 
   return (
-    <div className="container py-4">
+    <div className="container py-4 min-vh-100">
       <div className="row">
         
         {/* Left Side: Menu Categories & Items */}
         <div className="col-lg-8">
-          <h2 className="fw-bold mb-3">
-            <i className="bi bi-book text-brand me-2"></i>Our Food Menu
-          </h2>
+          <div className="mb-4">
+            <span className="culinary-badge mb-1 d-inline-block" style={{ backgroundColor: 'var(--bg-terracotta-light)', color: 'var(--primary-terracotta)' }}>
+              <i className="bi bi-egg-fried me-1"></i> Fresh Culinary Creations
+            </span>
+            <h2 className="fw-bold m-0 font-serif" style={{ color: 'var(--text-heading)' }}>Our Food Menu</h2>
+            <p className="text-muted small m-0">Explore hand-crafted appetizers, mains, and artisanal desserts</p>
+          </div>
 
           {/* Category Filter Pills */}
           <div className="d-flex gap-2 mb-4 overflow-auto pb-2">
             <button
-              className={`btn btn-sm rounded-pill px-3 ${selectedCategory === 'all' ? 'btn-brand' : 'btn-outline-secondary'}`}
+              className={`cuisine-chip ${selectedCategory === 'all' ? 'active' : ''}`}
               onClick={() => setSelectedCategory('all')}
             >
               All Items
@@ -131,7 +135,7 @@ const Menu = () => {
             {categories.map((cat) => (
               <button
                 key={cat._id}
-                className={`btn btn-sm rounded-pill px-3 ${selectedCategory === cat._id ? 'btn-brand' : 'btn-outline-secondary'}`}
+                className={`cuisine-chip ${selectedCategory === cat._id ? 'active' : ''}`}
                 onClick={() => setSelectedCategory(cat._id)}
               >
                 {cat.categoryName || cat.name}
@@ -142,22 +146,22 @@ const Menu = () => {
           {/* Menu Items Grid */}
           {loading ? (
             <div className="text-center py-5">
-              <div className="spinner-border text-brand" role="status"></div>
+              <div className="spinner-border" style={{ color: 'var(--primary-terracotta)' }} role="status"></div>
             </div>
           ) : (
-            <div className="row g-3">
+            <div className="row g-3 g-md-4">
               {filteredItems.length === 0 ? (
-                <div className="text-center py-5 text-muted">
-                  <i className="bi bi-inbox fs-1 d-block mb-2"></i>
+                <div className="text-center py-5 text-muted culinary-card">
+                  <i className="bi bi-inbox fs-1 d-block mb-2" style={{ color: 'var(--text-light)' }}></i>
                   No dishes available in this category.
                 </div>
               ) : (
                 filteredItems.map((item) => (
                   <div className="col-md-6" key={item._id}>
-                    <div className="card custom-card h-100 p-3 d-flex flex-column justify-content-between">
+                    <div className="culinary-card culinary-card-hover h-100 p-4 d-flex flex-column justify-content-between">
                       <div>
                         <div className="d-flex justify-content-between align-items-start mb-2">
-                          <h5 className="fw-bold m-0">{item.itemName || item.name}</h5>
+                          <h5 className="fw-bold m-0 font-serif" style={{ color: 'var(--text-heading)' }}>{item.itemName || item.name}</h5>
                           <span className={`badge ${item.isVeg ? 'bg-success' : 'bg-danger'}`}>
                             {item.isVeg ? 'Veg' : 'Non-Veg'}
                           </span>
@@ -165,10 +169,10 @@ const Menu = () => {
                         <p className="text-muted small mb-2">{item.description}</p>
                       </div>
 
-                      <div className="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-                        <span className="fw-bold fs-5 text-brand">₹{item.price}</span>
+                      <div className="d-flex justify-content-between align-items-center mt-3 pt-2 border-top" style={{ borderColor: 'var(--border-subtle)' }}>
+                        <span className="fw-bold fs-5" style={{ color: 'var(--primary-terracotta)' }}>₹{item.price}</span>
                         <button
-                          className="btn btn-outline-warning btn-sm fw-semibold rounded-pill px-3"
+                          className="btn btn-terracotta-outline btn-sm py-1.5 px-3.5"
                           onClick={() => addToCart(item)}
                         >
                           <i className="bi bi-plus-lg me-1"></i> Add
@@ -184,43 +188,43 @@ const Menu = () => {
 
         {/* Right Side: Order Summary / Cart */}
         <div className="col-lg-4 mt-4 mt-lg-0">
-          <div className="card custom-card p-3 sticky-top" style={{ top: '90px' }}>
-            <h4 className="fw-bold border-bottom pb-2">
-              <i className="bi bi-cart3 text-brand me-2"></i>Your Cart
+          <div className="modern-form-card sticky-top" style={{ top: '100px' }}>
+            <h4 className="fw-bold border-bottom pb-3 font-serif" style={{ color: 'var(--text-heading)', borderColor: 'var(--border-subtle)' }}>
+              <i className="bi bi-cart3 me-2" style={{ color: 'var(--primary-terracotta)' }}></i>Your Cart
             </h4>
 
             {cart.length === 0 ? (
               <div className="text-center py-4 text-muted">
-                <i className="bi bi-bag-x fs-1 mb-2 d-block"></i>
+                <i className="bi bi-bag-x fs-1 mb-2 d-block" style={{ color: 'var(--text-light)' }}></i>
                 Cart is empty. Add items from the menu.
               </div>
             ) : (
               <div>
                 <div className="my-3" style={{ maxHeight: '300px', overflowY: 'auto' }}>
                   {cart.map((c) => (
-                    <div key={c._id} className="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <div key={c._id} className="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom" style={{ borderColor: 'var(--border-subtle)' }}>
                       <div>
-                        <span className="fw-semibold d-block">{c.itemName || c.name}</span>
+                        <span className="fw-semibold d-block" style={{ color: 'var(--text-heading)' }}>{c.itemName || c.name}</span>
                         <small className="text-muted">₹{c.price} x {c.quantity}</small>
                       </div>
                       <div className="btn-group btn-group-sm">
                         <button className="btn btn-outline-danger" onClick={() => removeFromCart(c)}>-</button>
-                        <span className="btn btn-light disabled px-3 text-dark fw-bold">{c.quantity}</span>
+                        <span className="btn btn-light disabled px-3 fw-bold" style={{ backgroundColor: 'var(--bg-warm-tint)', color: 'var(--text-heading)' }}>{c.quantity}</span>
                         <button className="btn btn-outline-success" onClick={() => addToCart(c)}>+</button>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="border-top pt-3">
+                <div className="border-top pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
                   <div className="d-flex justify-content-between fw-bold fs-5 mb-3">
-                    <span>Total Amount:</span>
-                    <span className="text-brand">₹{totalAmount}</span>
+                    <span style={{ color: 'var(--text-heading)' }}>Total Amount:</span>
+                    <span style={{ color: 'var(--primary-terracotta)' }}>₹{totalAmount}</span>
                   </div>
 
                   <button 
                     onClick={handleProceedToCheckout} 
-                    className="btn btn-brand w-100 py-2 fw-bold shadow-sm"
+                    className="btn btn-terracotta w-100 py-3 shadow-sm"
                   >
                     Proceed to Checkout <i className="bi bi-arrow-right ms-1"></i>
                   </button>

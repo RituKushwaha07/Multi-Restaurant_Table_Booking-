@@ -18,7 +18,6 @@ const authorize = require("../middlewares/role.middleware");
 router.post(
   "/",
   protect,
-  authorize("CUSTOMER"),
   addFavorite
 );
 
@@ -28,7 +27,6 @@ router.post(
 router.get(
   "/my",
   protect,
-  authorize("CUSTOMER"),
   getMyFavorites
 );
 
@@ -38,7 +36,6 @@ router.get(
 router.get(
   "/check/:restaurantId",
   protect,
-  authorize("CUSTOMER"),
   checkFavorite
 );
 
@@ -48,7 +45,6 @@ router.get(
 router.delete(
   "/:restaurantId",
   protect,
-  authorize("CUSTOMER"),
   removeFavorite
 );
 

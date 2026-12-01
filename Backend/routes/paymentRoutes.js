@@ -20,7 +20,6 @@ const authorize = require("../middlewares/role.middleware");
 router.post(
   "/",
   protect,
-  authorize("CUSTOMER"),
   createPayment
 );
 

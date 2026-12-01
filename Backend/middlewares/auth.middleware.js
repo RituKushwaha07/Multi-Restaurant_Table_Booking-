@@ -74,11 +74,6 @@ const protect = async (req, res, next) => {
     // ==========================================
 
     req.user = user;
-
-    // ==========================================
-    // 8. Continue to Next Middleware / Controller
-    // ==========================================
-
     next();
 
   } catch (error) {
@@ -91,4 +86,37 @@ const protect = async (req, res, next) => {
   }
 };
 
+// ==========================================
+// OPTIONAL AUTH MIDDLEWARE
+// ==========================================
+const optionalAuth = async (req, res, next) => {
+  try {
+    let token;
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith("Bearer ")
+    ) {
+      token = req.headers.authorization.split(" ")[1];
+    }
+
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || "fallback_secret_key_12345");
+    const user = await User.findById(decoded.id).select("-password");
+    if (user && user.isActive) {
+      req.user = user;
+    } else {
+      req.user = null;
+    }
+    next();
+  } catch (error) {
+    req.user = null;
+    next();
+  }
+};
+
+protect.optionalAuth = optionalAuth;
 module.exports = protect;

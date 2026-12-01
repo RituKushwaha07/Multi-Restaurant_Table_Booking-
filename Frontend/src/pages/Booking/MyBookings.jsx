@@ -84,67 +84,76 @@ const MyBookings = () => {
   }
 
   return (
-    <div className="container py-5 min-vh-100">
+    <div className="container py-4 py-md-5 min-vh-100">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h3 className="fw-bold m-0">My Table Bookings</h3>
-          <p className="text-muted small">Manage your upcoming restaurant reservations</p>
+          <span className="culinary-badge mb-2 d-inline-block">
+            <i className="bi bi-calendar-heart me-1"></i> Guest Reservations
+          </span>
+          <h2 className="fw-bold m-0 font-serif" style={{ color: 'var(--text-heading)' }}>My Table Bookings</h2>
+          <p className="text-muted small m-0 mt-1">Manage and track your upcoming dining experiences</p>
         </div>
       </div>
 
       {bookings.length === 0 ? (
-        <div className="text-center py-5 bg-white rounded-4 shadow-sm">
-          <i className="bi bi-calendar-x display-1 text-muted"></i>
-          <h5 className="fw-bold mt-3">No Bookings Found</h5>
-          <p className="text-muted small">You haven't reserved any tables yet.</p>
+        <div className="modern-form-card text-center py-5">
+          <i className="bi bi-calendar-x display-3 mb-3 d-block" style={{ color: 'var(--text-light)' }}></i>
+          <h4 className="fw-bold mt-2 font-serif" style={{ color: 'var(--text-heading)' }}>No Bookings Found</h4>
+          <p className="text-muted small mb-4">You haven't reserved any dining tables yet.</p>
+          <a href="/book-table" className="btn btn-terracotta px-4 py-2.5">
+            <i className="bi bi-calendar-plus me-1"></i> Book a Table Now
+          </a>
         </div>
       ) : (
         <div className="row g-4">
           {bookings.map((item) => (
             <div className="col-md-6 col-lg-4" key={item._id}>
-              <div className="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                <div className="card-header bg-warning bg-gradient text-dark border-0 p-3 d-flex justify-content-between align-items-center">
-                  <h6 className="fw-bold m-0">
-                    <i className="bi bi-shop me-2"></i>
-                    {item.restaurantId?.name || 'RestroApp Diner'}
+              <div className="culinary-card culinary-card-hover h-100 overflow-hidden" style={{ borderRadius: '20px' }}>
+                <div 
+                  className="card-header border-0 p-3.5 d-flex justify-content-between align-items-center"
+                  style={{ backgroundColor: 'var(--bg-warm-tint)', borderBottom: '1px solid var(--border-subtle)' }}
+                >
+                  <h6 className="fw-bold m-0 font-serif" style={{ color: 'var(--text-heading)' }}>
+                    <i className="bi bi-shop me-2" style={{ color: 'var(--primary-terracotta)' }}></i>
+                    {item.restaurantId?.name || 'RestroHaven Diner'}
                   </h6>
                   {getStatusBadge(item.status)}
                 </div>
                 <div className="card-body p-4">
-                  <div className="d-flex align-items-center mb-2">
-                    <i className="bi bi-calendar-event text-warning me-3 fs-5"></i>
+                  <div className="d-flex align-items-center mb-3">
+                    <i className="bi bi-calendar-event me-3 fs-5" style={{ color: 'var(--primary-terracotta)' }}></i>
                     <div>
-                      <small className="text-muted d-block">Date</small>
-                      <strong className="small">{item.date}</strong>
-                    </div>
-                  </div>
-
-                  <div className="d-flex align-items-center mb-2">
-                    <i className="bi bi-clock text-warning me-3 fs-5"></i>
-                    <div>
-                      <small className="text-muted d-block">Time</small>
-                      <strong className="small">{item.timeSlot}</strong>
+                      <small className="text-muted d-block" style={{ fontSize: '11px' }}>Date</small>
+                      <strong style={{ color: 'var(--text-heading)' }}>{item.date}</strong>
                     </div>
                   </div>
 
                   <div className="d-flex align-items-center mb-3">
-                    <i className="bi bi-people text-warning me-3 fs-5"></i>
+                    <i className="bi bi-clock me-3 fs-5" style={{ color: 'var(--primary-terracotta)' }}></i>
                     <div>
-                      <small className="text-muted d-block">Guests</small>
-                      <strong className="small">{item.guests} Persons</strong>
+                      <small className="text-muted d-block" style={{ fontSize: '11px' }}>Time Slot</small>
+                      <strong style={{ color: 'var(--text-heading)' }}>{item.timeSlot}</strong>
+                    </div>
+                  </div>
+
+                  <div className="d-flex align-items-center mb-3">
+                    <i className="bi bi-people me-3 fs-5" style={{ color: 'var(--primary-terracotta)' }}></i>
+                    <div>
+                      <small className="text-muted d-block" style={{ fontSize: '11px' }}>Party Size</small>
+                      <strong style={{ color: 'var(--text-heading)' }}>{item.guests} Persons</strong>
                     </div>
                   </div>
 
                   {item.specialRequest && (
-                    <div className="p-2 bg-light rounded-3 mb-3">
-                      <small className="text-muted d-block fw-semibold">Note:</small>
-                      <small className="text-dark">{item.specialRequest}</small>
+                    <div className="p-3 rounded-3 mb-3 small" style={{ backgroundColor: 'var(--bg-warm-tint)', border: '1px solid var(--border-subtle)' }}>
+                      <small className="text-muted d-block fw-semibold mb-1">Special Request:</small>
+                      <div style={{ color: 'var(--text-heading)' }}>{item.specialRequest}</div>
                     </div>
                   )}
 
                   {item.status !== 'Cancelled' && (
                     <button
-                      className="btn btn-outline-danger btn-sm w-100 rounded-pill mt-2"
+                      className="btn btn-outline-danger btn-sm w-100 rounded-pill py-2 mt-2 fw-semibold"
                       onClick={() => handleCancelBooking(item._id)}
                     >
                       <i className="bi bi-x-circle me-1"></i> Cancel Reservation
